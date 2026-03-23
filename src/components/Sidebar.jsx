@@ -1,91 +1,126 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { supabase } from '../lib/supabaseClient';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
-  Users, Package, ShoppingCart, LayoutDashboard, LogOut, UserCircle, Settings 
+  LayoutDashboard, 
+  Users, 
+  Package, 
+  ShoppingCart, 
+  LogOut,
+  ChevronRight
 } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 
 export default function Sidebar() {
-  const { profile, user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
-  const location = useLocation(); // Para saber qual página está ativa
 
+  // Função para verificar qual página está aberta e mudar a cor do botão
+  const isActive = (path) => location.pathname === path;
+
+  // Função para deslogar do sistema
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate('/login');
   };
 
-  // Definição dos itens do menu baseada no protótipo e nas permissões
-  const menuItems = [
-    { name: 'Dashboard', icon: <LayoutDashboard size={22}/>, path: '/dashboard', roles: ['admin'] },
-    { name: 'Clientes', icon: <Users size={22}/>, path: '/clientes', roles: ['admin', 'basic'] },
-    { name: 'Produtos', icon: <Package size={22}/>, path: '/produtos', roles: ['admin', 'basic'] },
-    { name: 'Vendas', icon: <ShoppingCart size={22}/>, path: '/', roles: ['admin', 'basic'] },
-    { name: 'Usuários', icon: <Settings size={22}/>, path: '/usuarios', roles: ['admin'] },
-  ];
-
   return (
-    <div className="h-screen w-64 bg-white text-slate-700 flex flex-col fixed left-0 top-0 border-r border-slate-100 shadow-sm z-10">
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-white border-r border-slate-100 flex flex-col z-50">
       
-      {/* Logo / Nome do App - Baseado no 'GestãoPRO' da image_7.png */}
-      <div className="p-6 flex items-center gap-3 border-b border-slate-50">
-        <div className="bg-brand-blue/10 p-2.5 rounded-xl text-brand-blue">
-          <ShoppingCart size={24} className="font-bold"/>
+      {/* 1. Logo do Sistema */}
+      <div className="p-8">
+        <div className="flex items-center gap-3">
+          <div className="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-100">
+            <ShoppingCart className="text-white" size={20} />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            Gestão<span className="text-blue-600">PRO</span>
+          </h2>
         </div>
-        <span className="text-2xl font-bold text-slate-900">Gestão<span className="font-light text-slate-600">PRO</span></span>
       </div>
 
-      {/* Navegação Principal */}
-      <nav className="flex-1 p-4 space-y-1.5 mt-4">
-        {menuItems.map((item) => {
-          // Lógica de permissão que já tínhamos
-          const hasPermission = item.roles.includes(profile?.role);
-          // Lógica para saber se o botão está 'ativo' (cor azul)
-          const isActive = location.pathname === item.path;
+      {/* 2. Menu de Navegação */}
+      <nav className="flex-1 px-4 space-y-2">
+        
+        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 mb-4">
+          Principal
+        </p>
 
-          if (!hasPermission) return null;
+        {/* Link: Dashboard */}
+        <Link 
+          to="/" 
+          className={`flex items-center justify-between px-4 py-3.5 rounded-2xl font-semibold transition-all group ${
+            isActive('/') 
+            ? 'bg-blue-50 text-blue-600 shadow-sm shadow-blue-50' 
+            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <LayoutDashboard size={22} />
+            <span>Dashboard</span>
+          </div>
+          {isActive('/') && <ChevronRight size={16} />}
+        </Link>
 
-          return (
-            <Link 
-              key={item.name} 
-              to={item.path} 
-              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all font-medium group
-                ${isActive 
-                  ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/20' 
-                  : 'hover:bg-slate-50 text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              <span className={`${isActive ? 'text-white' : 'text-slate-400 group-hover:text-brand-blue'}`}>
-                {item.icon}
-              </span>
-              {item.name}
-            </Link>
-          );
-        })}
+        {/* Link: Clientes */}
+        <Link 
+          to="/clientes" 
+          className={`flex items-center justify-between px-4 py-3.5 rounded-2xl font-semibold transition-all group ${
+            isActive('/clientes') 
+            ? 'bg-blue-50 text-blue-600 shadow-sm shadow-blue-50' 
+            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Users size={22} />
+            <span>Clientes</span>
+          </div>
+          {isActive('/clientes') && <ChevronRight size={16} />}
+        </Link>
+
+        {/* Link: Produtos */}
+        <Link 
+          to="/produtos" 
+          className={`flex items-center justify-between px-4 py-3.5 rounded-2xl font-semibold transition-all group ${
+            isActive('/produtos') 
+            ? 'bg-blue-50 text-blue-600 shadow-sm shadow-blue-50' 
+            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Package size={22} />
+            <span>Produtos</span>
+          </div>
+          {isActive('/produtos') && <ChevronRight size={16} />}
+        </Link>
+
+        {/* Link: Vendas */}
+        <Link 
+          to="/vendas" 
+          className={`flex items-center justify-between px-4 py-3.5 rounded-2xl font-semibold transition-all group ${
+            isActive('/vendas') 
+            ? 'bg-blue-50 text-blue-600 shadow-sm shadow-blue-50' 
+            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <ShoppingCart size={22} />
+            <span>Vendas</span>
+          </div>
+          {isActive('/vendas') && <ChevronRight size={16} />}
+        </Link>
+
       </nav>
 
-      {/* Rodapé: Card de Usuário e Botão Sair - Reproduzindo fielmente a image_7.png */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-        <div className="flex items-start gap-3.5 mb-5 px-1 pt-2">
-          <UserCircle size={42} className="text-slate-300 mt-1 flex-shrink-0" />
-          <div className="truncate flex-1">
-            <p className="font-semibold text-slate-900 leading-tight truncate">{profile?.full_name || 'Usuário'}</p>
-            <p className="text-xs text-slate-500 truncate mb-1.5">{user?.email}</p>
-            {/* Tag ADMIN azul da imagem */}
-            <span className="px-2.5 py-0.5 bg-brand-blue/10 text-brand-blue text-[10px] font-bold rounded-full uppercase tracking-wider">
-              {profile?.role}
-            </span>
-          </div>
-        </div>
-        
+      {/* 3. Rodapé do Menu (Perfil e Sair) */}
+      <div className="p-4 border-t border-slate-50 space-y-2">
         <button 
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors font-medium"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-red-500 hover:bg-red-50 transition-all group"
         >
-          <LogOut size={22} className="text-slate-400 group-hover:text-red-500"/>
-          Sair do sistema
+          <LogOut size={22} className="group-hover:translate-x-1 transition-transform" />
+          <span>Sair do sistema</span>
         </button>
       </div>
-    </div>
+
+    </aside>
   );
 }

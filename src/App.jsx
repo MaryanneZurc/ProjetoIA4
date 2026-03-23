@@ -2,7 +2,13 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Login from './pages/Login';
 import Sidebar from './components/Sidebar';
-import Vendas from './pages/Vendas'; // Adicione este import
+import Vendas from './pages/Vendas'; 
+import Clientes from './pages/Clientes'
+import Produtos from './pages/Produtos';
+import Dashboard from './pages/Dashboard';
+
+
+// Adicione este import
 // ... os outros imports
 
 // 1. O COMPONENTE DE LAYOUT (Onde a mágica do design acontece)
@@ -46,9 +52,10 @@ function App() {
           {/* MUDANÇA AQUI: Trocamos o <h1> pela página Vendas.jsx */}
           <Route path="/" element={<Layout> <Vendas /> </Layout>} />
 
-          <Route path="/clientes" element={<Layout> <h1 className="text-3xl font-bold text-slate-800">Gestão de Clientes</h1> </Layout>} />
-          <Route path="/produtos" element={<Layout> <h1 className="text-3xl font-bold text-slate-800">Estoque de Produtos</h1> </Layout>} />
-          <Route path="/dashboard" element={<Layout> <h1 className="text-3xl font-bold text-slate-800">Dashboard Administrativo</h1> </Layout>} />
+          <Route path="/clientes" element={<Layout> <Clientes /> </Layout>} />
+          <Route path="/vendas" element={<Layout> <Vendas /> </Layout>} />
+          <Route path="/produtos" element={<Layout> <Produtos /> </Layout>} />
+         <Route path="/" element={<Layout> <Dashboard /> </Layout>} />
 
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>

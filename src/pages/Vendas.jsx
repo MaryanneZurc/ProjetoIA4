@@ -1,98 +1,94 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import StatCard from '../components/StatCard';
-import { DollarSign, ShoppingCart, Users, Package } from 'lucide-react';
+import { Plus, ShoppingBag, Eye, Trash2, Calendar } from 'lucide-react';
+import ModalVenda from '../components/ModalVenda'; // Vamos criar este a seguir
 
 export default function Vendas() {
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({
-    receita: 'R$ 0,00',
-    totalVendas: 0,
-    clientes: 0,
-    produtos: 0
-  });
+  const [vendas, setVendas] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    // 1. Simula os dados do protótipo (image_7.png)
-    // No futuro, faremos queries reais ao Supabase aqui.
-    setTimeout(() => {
-      setStats({
-        receita: 'R$ 14.003,67', // O valor exato do print!
-        totalVendas: 5,
-        clientes: 5,
-        produtos: 7
-      });
-      setLoading(false);
-    }, 800); // Simula delay de rede
-  }, []);
+  const carregarVendas = async () => {
+    const { data, error } = await supabase
+      .from('vendas')
+      .select(`
+        *,
+        clientes ( nome )
+      `)
+      .order('created_at', { ascending: false });
+    
+    if (data) setVendas(data);
+  };
 
-  if (loading) {
-    return (
-      <div className="h-full flex items-center justify-center text-slate-500">
-        Carregando Dashboard...
-      </div>
-    );
-  }
+  useEffect(() => { carregarVendas(); }, []);
 
   return (
     <div className="w-full">
-      {/* Cabeçalho da Página - Fiel ao protótipo */}
-      <div className="mb-10">
-        <h1 className="text-4xl font-extrabold text-slate-950 tracking-tighter">
-          Dashboard
-        </h1>
-        <p className="text-lg text-slate-500 mt-1.5 font-medium">
-          Visão geral do seu negócio
-        </p>
-      </div>
-
-      {/* Grade de Cards de Estatísticas - O core do visual! */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
-        <StatCard 
-          title="Receita Total" 
-          value={stats.receita} 
-          icon={<DollarSign />} 
-          color="blue" // Azul vibrante
-        />
-        <StatCard 
-          title="Total de Vendas" 
-          value={stats.totalVendas} 
-          icon={<ShoppingCart />} 
-          color="purple" // Roxo suave
-        />
-        <StatCard 
-          title="Clientes" 
-          value={stats.clientes} 
-          icon={<Users />} 
-          color="green" // Verde oliva
-        />
-        <StatCard 
-          title="Produtos" 
-          value={stats.produtos} 
-          icon={<Package />} 
-          color="orange" // Laranja
-        />
-      </div>
-
-      {/* Área Reservada para os Gráficos (próxima etapa) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-10">
-        <div className="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-slate-100 h-[400px]">
-          <h2 className="text-xl font-bold text-slate-900">Vendas nos últimos 7 dias</h2>
-          <p className="text-slate-400 text-sm mb-6">Gráfico de barras virá aqui</p>
-          <div className="w-full h-full bg-slate-50 rounded-xl flex items-center justify-center border border-dashed border-slate-200">
-             <Package size={64} className="text-slate-200" />
-          </div>
+      <div className="flex justify-between items-center mb-10">
+        <div>
+          <h1 className="text-4xl font-extrabold text-slate-950 tracking-tighter text-left">Vendas</h1>
+          <p className="text-lg text-slate-500 mt-1.5 font-medium text-left">Registro de pedidos</p>
         </div>
-        
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-          <h2 className="text-xl font-bold text-slate-900">Formas de Pagamento</h2>
-           <p className="text-slate-400 text-sm mb-6">Gráfico de pizza virá aqui</p>
-           <div className="w-full h-[250px] bg-slate-50 rounded-full flex items-center justify-center border border-dashed border-slate-200 mx-auto aspect-square">
-             <DollarSign size={64} className="text-slate-200" />
-          </div>
-        </div>
+        {/* BOTÃO CORRIGIDO: Agora com fundo azul visível */}
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-blue-200 transition-all"
+        >
+          <Plus size={20} /> Nova Venda
+        </button>
       </div>
 
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+        {vendas.length === 0 ? (
+          <div className="py-20 text-center">
+            <ShoppingBag size={48} className="mx-auto text-slate-200 mb-4" />
+            <p className="text-slate-400 font-medium">Nenhuma venda registrada ainda.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="text-slate-400 text-sm uppercase tracking-wider border-b border-slate-50">
+                  <th className="px-4 py-4 font-semibold">Data</th>
+                  <th className="px-4 py-4 font-semibold">Cliente</th>
+                  <th className="px-4 py-4 font-semibold">Total</th>
+                  <th className="px-4 py-4 font-semibold">Status</th>
+                  <th className="px-4 py-4 font-semibold">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {vendas.map((v) => (
+                  <tr key={v.id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-4 py-5 text-slate-500 font-medium">
+                      {new Date(v.created_at).toLocaleDateString('pt-BR')}
+                    </td>
+                    <td className="px-4 py-5 font-bold text-slate-700">{v.clientes?.nome || 'Cliente não encontrado'}</td>
+                    <td className="px-4 py-5 font-bold text-blue-600">
+                      R$ {Number(v.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-4 py-5">
+                      <span className="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-bold uppercase">
+                        {v.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-5">
+                      <div className="flex gap-2">
+                        <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"><Eye size={18}/></button>
+                        <button className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={18}/></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <ModalVenda 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSave={carregarVendas} 
+      />
     </div>
   );
 }

@@ -1,106 +1,105 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { LogIn, UserPlus, Mail, Lock, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { LogIn, Mail, Lock } from 'lucide-react';
 
 export default function Login() {
-  const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleAuth = async (e) => {
+  async function handleLogin(e) {
     e.preventDefault();
     setLoading(true);
 
     try {
-      if (isSignUp) {
-        // CADASTRO: O 'full_name' vai para o metadata e o Trigger SQL cria o perfil
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } }
-        });
-        if (error) throw error;
-        alert('Cadastro realizado! Verifique seu e-mail (ou faça login se a confirmação estiver desativada).');
-      } else {
-        // LOGIN
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+      // Tenta autenticar com o Supabase Auth
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+
+      if (error) {
+        // Se o erro for "Invalid login credentials", o usuário não existe no Auth ou a senha está errada
+        if (error.message === 'Invalid login credentials') {
+          alert('E-mail ou senha incorretos. Verifique se o usuário foi criado no painel Authentication do Supabase.');
+        } else {
+          alert('Erro ao entrar: ' + error.message);
+        }
+        return;
+      }
+
+      if (data.user) {
+        console.log('Login realizado com sucesso!');
+        navigate('/dashboard'); // Redireciona para o Dashboard após o sucesso
       }
     } catch (error) {
-      alert(error.message);
+      alert('Ocorreu um erro inesperado.');
+      console.error(error);
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+      <div className="bg-white p-8 rounded-[2rem] shadow-2xl w-full max-w-md border border-slate-100">
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-slate-800">
-            {isSignUp ? 'Criar Conta' : 'Bem-vindo'}
-          </h2>
-          <p className="text-slate-500 mt-2">
-            {isSignUp ? 'Preencha os dados abaixo' : 'Entre com suas credenciais'}
-          </p>
+          <h1 className="text-3xl font-extrabold text-slate-900 mb-2">Bem-vindo</h1>
+          <p className="text-slate-500 font-medium">Entre com suas credenciais</p>
         </div>
 
-        <form onSubmit={handleAuth} className="space-y-5">
-          {isSignUp && (
+        <form onSubmit={handleLogin} className="space-y-6">
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700 ml-1">E-mail</label>
             <div className="relative">
-              <User className="absolute left-3 top-3 text-slate-400 size-5" />
+              <Mail className="absolute left-4 top-3.5 text-slate-400" size={18} />
               <input
-                type="text"
-                placeholder="Nome Completo"
+                type="email"
+                placeholder="teste@teste.com"
+                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
               />
             </div>
-          )}
-
-          <div className="relative">
-            <Mail className="absolute left-3 top-3 text-slate-400 size-5" />
-            <input
-              type="email"
-              placeholder="E-mail"
-              required
-              className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
           </div>
 
-          <div className="relative">
-            <Lock className="absolute left-3 top-3 text-slate-400 size-5" />
-            <input
-              type="password"
-              placeholder="Senha"
-              required
-              className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700 ml-1">Senha</label>
+            <div className="relative">
+              <Lock className="absolute left-4 top-3.5 text-slate-400" size={18} />
+              <input
+                type="password"
+                placeholder="••••••"
+                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition-colors flex justify-center items-center gap-2"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-200 disabled:opacity-50"
           >
-            {loading ? 'Processando...' : isSignUp ? <><UserPlus size={20}/> Cadastrar</> : <><LogIn size={20}/> Entrar</>}
+            {loading ? (
+              'Entrando...'
+            ) : (
+              <>
+                <LogIn size={20} />
+                Entrar
+              </>
+            )}
           </button>
         </form>
 
-        <button
-          onClick={() => setIsSignUp(!isSignUp)}
-          className="w-full mt-6 text-sm text-blue-600 hover:underline"
-        >
-          {isSignUp ? 'Já tem uma conta? Faça login' : 'Não tem conta? Cadastre-se agora'}
-        </button>
+        <p className="mt-8 text-center text-sm text-slate-500 font-medium">
+          Não tem conta? <span className="text-blue-600 cursor-pointer hover:underline">Cadastre-se agora</span>
+        </p>
       </div>
     </div>
   );
